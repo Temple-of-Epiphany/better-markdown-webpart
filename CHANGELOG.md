@@ -3,6 +3,21 @@
 All notable changes to this fork of Better Markdown for SharePoint.
 Upstream: https://github.com/npapadacis/better-markdown-webpart (MIT, Copyright (c) 2025 Nath Papadacis).
 
+## 1.0.6 - 2026-12-03
+
+### Fixed
+
+- Every diagram showed "Error rendering diagram: Cannot read properties of null (reading
+  'firstChild')" (regression in 1.0.5). The web part requests two render passes at once, so each
+  diagram was rendered twice with the same id; the first render's cleanup removed the temporary
+  `d<id>` node that the second render was still using, and the second render's error replaced the
+  drawn diagram.
+  - Every render attempt gets a unique id.
+  - Render passes are queued.
+  - Each element is marked `data-bm-rendered="pending"` before rendering and is drawn once.
+- Reproduced in a headless browser with Mermaid 11.17.2: two overlapping passes fail every diagram
+  with the 1.0.5 logic and render every diagram with the 1.0.6 logic.
+
 ## 1.0.5 - 2026-12-03
 
 ### Security
