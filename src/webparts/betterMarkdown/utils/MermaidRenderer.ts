@@ -6,9 +6,16 @@
  * Email: colin.bitterfield@templeofepiphany.com
  * Date Created: 2025 (upstream)
  * Date Updated: 2026-12-03
- * Version: 1.0.5
+ * Version: 1.0.6
  *
  * Changelog:
+ * 1.0.6 (2026-12-03): Fix "Cannot read properties of null (reading 'firstChild')" on every
+ *   diagram (regression in 1.0.5). The web part requests two render passes at once, so each
+ *   diagram was rendered twice with the same id. When the first render finished, its cleanup
+ *   removed the temporary "d<id>" node, which by then belonged to the second render, so the
+ *   second render failed and its error replaced the drawn diagram. Every render attempt now
+ *   gets a unique id, render passes are queued, and each element is claimed ('pending')
+ *   before it is rendered, so it is drawn once.
  * 1.0.5 (2026-12-03): Security. Mermaid is bundled from npm (mermaid 11.17.2) and loaded
  *   lazily as a webpack chunk from this package's own assets, instead of a script tag to
  *   cdn.jsdelivr.net with no integrity check. The web part no longer uses or reconfigures a
@@ -52,7 +59,11 @@ function buildMermaidConfig(theme: string): any {
   };
 }
 
+// Page-wide counter so every render attempt, from every web part instance, gets its own id.
+let renderSequence: number = 0;
+
 export class MermaidRenderer {
+  private renderQueue: Promise<void> = Promise.resolve();
   private isInitialized: boolean = false;
   private theme: string = 'default';
   // This web part's own Mermaid instance, from the bundled npm package.
@@ -97,7 +108,17 @@ export class MermaidRenderer {
     }
   }
 
-  public async renderDiagrams(containerElement: HTMLElement, errorStyleClass: string): Promise<void> {
+  /**
+   * Render passes are queued: the web part can ask for two at once (for example an initial
+   * render and a re-render). Overlapping passes would render the same diagram twice.
+   */
+  public renderDiagrams(containerElement: HTMLElement, errorStyleClass: string): Promise<void> {
+    const run = (): Promise<void> => this.renderDiagramsNow(containerElement, errorStyleClass);
+    this.renderQueue = this.renderQueue.then(run, run);
+    return this.renderQueue;
+  }
+
+  private async renderDiagramsNow(containerElement: HTMLElement, errorStyleClass: string): Promise<void> {
     // ".bm-mermaid" is what MarkdownProcessor emits; "pre.mermaid" is kept so content
     // rendered by an older build of this web part still draws until it is re-saved.
     const mermaidElements = containerElement.querySelectorAll('pre.bm-mermaid, pre.mermaid');
@@ -119,10 +140,12 @@ export class MermaidRenderer {
     for (let i = 0; i < mermaidElements.length; i++) {
       const element = mermaidElements[i] as HTMLElement;
 
-      // Already drawn by this web part: never feed the SVG back into Mermaid.
-      if (element.getAttribute('data-bm-rendered') === 'true') {
+      // Already drawn, or being drawn, by this web part: never render an element twice.
+      const state = element.getAttribute('data-bm-rendered');
+      if (state === 'true' || state === 'pending') {
         continue;
       }
+      element.setAttribute('data-bm-rendered', 'pending');
 
       // Capture the diagram text once, before anything replaces the element's content.
       // Everything after this reads the stored source, never the element's current HTML.
@@ -136,8 +159,10 @@ export class MermaidRenderer {
       element.classList.add('bm-mermaid');
       element.removeAttribute('data-processed');
 
-      const id = element.id || `bm-mermaid-${i}-${Date.now()}`;
-      const svgId = id + '-svg';
+      const id = element.id || `bm-mermaid-${i}`;
+      // Unique per attempt: a repeated id lets one render's cleanup (below, or Mermaid's own
+      // removeExistingElements) delete another render's temporary "d<id>" node mid-render.
+      const svgId = `${id}-svg-${++renderSequence}`;
 
       try {
         const result = await mermaidInstance.render(svgId, code);
@@ -149,6 +174,7 @@ export class MermaidRenderer {
       } catch (e) {
         const errorMsg = (e as Error).message || 'Unknown error';
         console.error(`❌ Error rendering diagram ${i + 1}:`, e);
+        element.setAttribute('data-bm-rendered', 'error');
         const errorDiv = document.createElement('div');
         errorDiv.className = errorStyleClass;
         // textContent, not innerHTML: the error message can echo diagram source.
