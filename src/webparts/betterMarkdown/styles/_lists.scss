@@ -1,30 +1,46 @@
+// _lists.scss
+// Original work: Copyright (c) 2025 Nath Papadacis - MIT License (see LICENSE).
+// Modified by: Colin Bitterfield
+// Email: colin.bitterfield@templeofepiphany.com
+// Date Updated: 2026-12-03
+// Version: 1.0.7
+// Changelog:
+// 1.0.7 (2026-12-03): Bare element rules wrapped in .betterMarkdown. Imported at top level,
+//   they styled the whole SharePoint page (e.g. img background turned the site logo white).
+
 // List Styles
 // Contains regular lists, grid-list, and links-list styles
 
 @import './variables';
 @import './mixins';
 
-// Regular lists
-ul, ol {
-  padding-left: 2em;
-  margin-top: 0;
-  margin-bottom: $spacing-md;
-
+// Scoped to the web part: a bare element selector here would style the whole SharePoint page.
+.betterMarkdown {
+  // Regular lists
   ul, ol {
+    padding-left: 2em;
     margin-top: 0;
-    margin-bottom: 0;
+    margin-bottom: $spacing-md;
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
   }
 }
 
-li {
-  word-wrap: break-all;
+// Scoped to the web part: a bare element selector here would style the whole SharePoint page.
+.betterMarkdown {
+  li {
+    word-wrap: break-all;
 
-  & > p {
-    margin-top: $spacing-md;
-  }
+    & > p {
+      margin-top: $spacing-md;
+    }
 
-  + li {
-    margin-top: 0.25em;
+    + li {
+      margin-top: 0.25em;
+    }
   }
 }
 

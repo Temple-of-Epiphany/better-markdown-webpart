@@ -1,21 +1,34 @@
+// _blockquotes.scss
+// Original work: Copyright (c) 2025 Nath Papadacis - MIT License (see LICENSE).
+// Modified by: Colin Bitterfield
+// Email: colin.bitterfield@templeofepiphany.com
+// Date Updated: 2026-12-03
+// Version: 1.0.7
+// Changelog:
+// 1.0.7 (2026-12-03): Bare element rules wrapped in .betterMarkdown. Imported at top level,
+//   they styled the whole SharePoint page (e.g. img background turned the site logo white).
+
 // Blockquote Styles
 // Contains regular blockquotes and styled variants for both light and dark themes
 
 @import './variables';
 @import './mixins';
 
-// Regular blockquote
-blockquote {
-  color: $color-text-secondary;
-  border-left: 0.25em solid #dfe2e5;
-  margin: 0 0 $spacing-md 0;
+// Scoped to the web part: a bare element selector here would style the whole SharePoint page.
+.betterMarkdown {
+  // Regular blockquote
+  blockquote {
+    color: $color-text-secondary;
+    border-left: 0.25em solid #dfe2e5;
+    margin: 0 0 $spacing-md 0;
 
-  > :first-child {
-    margin-top: 0;
-  }
+    > :first-child {
+      margin-top: 0;
+    }
 
-  > :last-child {
-    margin-bottom: 0;
+    > :last-child {
+      margin-bottom: 0;
+    }
   }
 }
 

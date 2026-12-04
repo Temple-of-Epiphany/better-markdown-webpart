@@ -3,6 +3,18 @@
 All notable changes to this fork of Better Markdown for SharePoint.
 Upstream: https://github.com/npapadacis/better-markdown-webpart (MIT, Copyright (c) 2025 Nath Papadacis).
 
+## 1.0.7 - 2026-12-03
+
+### Fixed
+
+- The web part's styles leaked onto the whole SharePoint page. Five partials (typography, code,
+  blockquotes, tables, lists) were imported at the top level of the module stylesheet, so their
+  bare element rules (`h1`-`h6`, `p`, `a`, `img`, `hr`, `code`, `blockquote`, `table`, `ul`, `ol`,
+  `li`) applied to every page that hosts the web part. Visible symptom: `img { background-color:
+  #fff }` painted a white box behind the site logo, hiding a white-on-transparent logo.
+  - Those rules are now wrapped in `.betterMarkdown { }`. Class rules (including `.dark`, which sits
+    on the same element as `.betterMarkdown`) are unchanged, and file order is unchanged.
+
 ## 1.0.6 - 2026-12-03
 
 ### Fixed

@@ -1,89 +1,102 @@
+// _tables.scss
+// Original work: Copyright (c) 2025 Nath Papadacis - MIT License (see LICENSE).
+// Modified by: Colin Bitterfield
+// Email: colin.bitterfield@templeofepiphany.com
+// Date Updated: 2026-12-03
+// Version: 1.0.7
+// Changelog:
+// 1.0.7 (2026-12-03): Bare element rules wrapped in .betterMarkdown. Imported at top level,
+//   they styled the whole SharePoint page (e.g. img background turned the site logo white).
+
 // Table Styles
 // Contains table styling for light and dark themes
 
 @import './variables';
 @import './mixins';
 
-table {
-  border-spacing: 0;
-  border-collapse: collapse;
-  width: 100%;
-  margin: $spacing-md 0;
-  border-radius: $border-radius-lg;
-  overflow: hidden;
-  border: 1px solid #d1d9e0;
-  box-shadow: $shadow-md;
-  font-size: 14px;
+// Scoped to the web part: a bare element selector here would style the whole SharePoint page.
+.betterMarkdown {
+  table {
+    border-spacing: 0;
+    border-collapse: collapse;
+    width: 100%;
+    margin: $spacing-md 0;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    border: 1px solid #d1d9e0;
+    box-shadow: $shadow-md;
+    font-size: 14px;
 
-  thead {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    thead {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
 
-    th {
-      font-weight: 600;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #495057;
-      border-bottom: 2px solid #dee2e6;
-      position: relative;
+      th {
+        font-weight: 600;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #495057;
+        border-bottom: 2px solid #dee2e6;
+        position: relative;
 
-      &:not(:last-child)::after {
-        content: '';
-        position: absolute;
-        top: 25%;
-        right: 0;
-        width: 1px;
-        height: 50%;
-        background-color: #dee2e6;
+        &:not(:last-child)::after {
+          content: '';
+          position: absolute;
+          top: 25%;
+          right: 0;
+          width: 1px;
+          height: 50%;
+          background-color: #dee2e6;
+        }
       }
     }
-  }
 
-  tbody {
-    tr {
-      transition: background-color $transition-fast;
+    tbody {
+      tr {
+        transition: background-color $transition-fast;
 
-      &:hover {
-        background-color: #f8f9fa !important;
+        &:hover {
+          background-color: #f8f9fa !important;
+        }
       }
     }
-  }
-
-  th, td {
-    padding: 12px $spacing-md;
-    border: 1px solid #dee2e6;
-    text-align: left;
-    vertical-align: top;
-    line-height: 1.5;
-  }
-
-  td {
-    border-top: none;
-
-    // Add subtle borders between cells
-    &:not(:last-child) {
-      border-right: 1px solid #f1f3f4;
-    }
-  }
-
-  tr {
-    background-color: $color-background;
-
-    &:nth-child(even) {
-      background-color: #f8f9fa;
-    }
-
-    &:last-child td {
-      border-bottom: none;
-    }
-  }
-
-  // Responsive table
-  @include respond-to(mobile) {
-    font-size: 12px;
 
     th, td {
-      padding: $spacing-sm 12px;
+      padding: 12px $spacing-md;
+      border: 1px solid #dee2e6;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    td {
+      border-top: none;
+
+      // Add subtle borders between cells
+      &:not(:last-child) {
+        border-right: 1px solid #f1f3f4;
+      }
+    }
+
+    tr {
+      background-color: $color-background;
+
+      &:nth-child(even) {
+        background-color: #f8f9fa;
+      }
+
+      &:last-child td {
+        border-bottom: none;
+      }
+    }
+
+    // Responsive table
+    @include respond-to(mobile) {
+      font-size: 12px;
+
+      th, td {
+        padding: $spacing-sm 12px;
+      }
     }
   }
 }

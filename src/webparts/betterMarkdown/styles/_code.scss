@@ -1,17 +1,30 @@
+// _code.scss
+// Original work: Copyright (c) 2025 Nath Papadacis - MIT License (see LICENSE).
+// Modified by: Colin Bitterfield
+// Email: colin.bitterfield@templeofepiphany.com
+// Date Updated: 2026-12-03
+// Version: 1.0.7
+// Changelog:
+// 1.0.7 (2026-12-03): Bare element rules wrapped in .betterMarkdown. Imported at top level,
+//   they styled the whole SharePoint page (e.g. img background turned the site logo white).
+
 // Code Styles
 // Contains code blocks, syntax highlighting, and codeToolbar styles
 
 @import './variables';
 @import './mixins';
 
-// Inline code
-code {
-  padding: 0.2em 0.4em;
-  margin: 0;
-  font-size: 85%;
-  background-color: rgba(27, 31, 35, 0.05);
-  border-radius: $border-radius-sm;
-  font-family: $font-family-mono;
+// Scoped to the web part: a bare element selector here would style the whole SharePoint page.
+.betterMarkdown {
+  // Inline code
+  code {
+    padding: 0.2em 0.4em;
+    margin: 0;
+    font-size: 85%;
+    background-color: rgba(27, 31, 35, 0.05);
+    border-radius: $border-radius-sm;
+    font-family: $font-family-mono;
+  }
 }
 
 // Code toolbar container (matches your reference)
