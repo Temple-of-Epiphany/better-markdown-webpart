@@ -3,6 +3,52 @@
 All notable changes to this fork of Better Markdown for SharePoint.
 Upstream: https://github.com/npapadacis/better-markdown-webpart (MIT, Copyright (c) 2025 Nath Papadacis).
 
+## 1.0.5 - 2026-12-03
+
+### Security
+
+- **Mermaid is bundled, not loaded from a CDN.** Mermaid 11.17.2 comes from npm and webpack emits
+  it as a lazily loaded chunk in the package's own ClientSideAssets. Previously a script tag loaded
+  `cdn.jsdelivr.net/npm/mermaid@11.12.0` with no Subresource Integrity check, so a compromised CDN
+  path or package would have run arbitrary code on every page using the web part. The unused CDN
+  entry in `config/config.json` "externals" is removed. The web part also stops using and
+  reconfiguring a page-global `window.mermaid` (SharePoint's own copy).
+- **Mermaid `securityLevel` is `strict`** (was `loose`): no click handlers and no raw HTML in
+  diagram labels. Diagram source can come from an external URL, so it is treated as untrusted.
+- **Diagram error messages are inserted as text**, not HTML, since they can echo diagram source.
+- **markdown-it 13.0.2 -> 14.3.3**: GHSA-38c4-r59v-3vqw (ReDoS), GHSA-6v5v-wf23-fmfq and
+  GHSA-r7fv-28h4-cvq7 (quadratic smartquotes). Pulls linkify-it 5.0.2: GHSA-22p9-wv53-3rq4 and
+  GHSA-v245-v573-v5vm. 15.x was not used: it removes `md.utils.assign`, which markdown-it-emoji
+  2.0.2 and markdown-it-multimd-table 4.2.3 (latest) still call.
+- **KaTeX 0.16.9 -> 0.16.47**: GHSA-3wc5-fcw2-2329, GHSA-f98w-7cxr-ff2h, GHSA-cvr6-37gx-v8wc. The
+  CDN stylesheet URL and its SRI hash are updated to match.
+- **Monaco loader script** now carries an SRI hash and `crossOrigin`. The editor modules it fetches
+  afterwards cannot carry SRI; Monaco loads only in edit mode.
+- `@types/markdown-it` removed (unused; the code loads markdown-it with `require`).
+
+### Known and accepted
+
+- KaTeX GHSA-238p-pmpm-9mq7 (low): bypass of `trust` restrictions given a pre-existing prototype
+  pollution. The web part leaves `trust` off. The fix (0.18.2+) is a breaking release that
+  Mermaid 11 does not yet use.
+- SPFx 1.21.1 framework advisories (ajv, validator via z-schema): those modules are provided by
+  SharePoint at runtime and are not in this package. Clearing them needs an SPFx upgrade.
+- Build-only toolchain advisories (gulp, webpack plugins): affect the build machine, not the package.
+
+### Build
+
+- `src/types/mermaid.d.ts` plus a tsconfig `paths` entry give the compiler an untyped stub for
+  `mermaid`: its own declarations pull in `@types/d3-*`, newer syntax than the project's
+  TypeScript 4.7 compiler. webpack still bundles the real package.
+
+### Verified
+
+- Production build and package succeed; solution and web part IDs unchanged.
+- Runtime test of the compiled MarkdownProcessor: TOC, anchors, emoji, footnotes, abbreviations,
+  tables, inline and block math, Mermaid blocks, highlighting, linkify, raw HTML escaped,
+  `javascript:` links blocked, attrs, smart quotes - all pass with no plugin load errors.
+- 21 production diagrams render under `securityLevel: 'strict'`.
+
 ## 1.0.4 - 2026-12-03
 
 ### Fixed

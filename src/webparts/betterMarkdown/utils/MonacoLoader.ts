@@ -1,3 +1,17 @@
+/**
+ * MonacoLoader.ts
+ *
+ * Original work: Copyright (c) 2025 Nath Papadacis - MIT License (see LICENSE).
+ * Modified by: Colin Bitterfield
+ * Email: colin.bitterfield@templeofepiphany.com
+ * Date Created: 2025 (upstream)
+ * Date Updated: 2026-12-03
+ * Version: 1.0.5
+ *
+ * Changelog:
+ * 1.0.5 (2026-12-03): Subresource Integrity and crossOrigin on the Monaco loader script.
+ */
+
 // Monaco Editor TypeScript declarations
 declare global {
   interface Window {
@@ -64,6 +78,11 @@ export class MonacoLoader {
       // Create loader script for Monaco Editor
       const loaderScript = document.createElement('script');
       loaderScript.src = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js';
+      // Subresource Integrity for the AMD loader (sha384 of the npm package's min/vs/loader.js).
+      // The editor modules the loader fetches afterwards cannot carry SRI; Monaco loads only
+      // in edit mode, for page editors.
+      loaderScript.integrity = 'sha384-xgEbYcV8275+SHiNp4AAv+asZ3e4k7NaDCajMhLZ0SwIeDHKG1huHcccDfFQW5KQ';
+      loaderScript.crossOrigin = 'anonymous';
       loaderScript.async = true;
       
       loaderScript.onload = () => {
