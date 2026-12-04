@@ -32,7 +32,13 @@
     ],
     "types": [
       "webpack-env"
-    ]
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "mermaid": [
+        "src/types/mermaid.d.ts"
+      ]
+    }
   },
   "include": [
     "src/**/*.ts",
